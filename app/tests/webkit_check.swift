@@ -32,7 +32,8 @@ final class Runner: NSObject, WKNavigationDelegate, WKScriptMessageHandler {
         await window.__livemark.handlers.get('file.read')({content, path, documentID:'wk-test', generation:1});
         await new Promise(resolve => setTimeout(resolve, 1500));
         const pm = document.querySelector('.ProseMirror');
-        const image = pm.querySelector('img');
+        const image = pm.querySelector('.image-wrapper img');
+        const diagramLabels = pm.querySelectorAll('.visual-result svg foreignObject p');
         const before = await window.__livemark.handlers.get('file.save')();
         const results = {
           renderer: !!pm,
@@ -40,6 +41,8 @@ final class Runner: NSObject, WKNavigationDelegate, WKScriptMessageHandler {
           tasks: pm.querySelectorAll('li.task-item').length === 2,
           formula: !!pm.querySelector('.katex'),
           diagram: !!pm.querySelector('.visual-result svg'),
+          diagramLabelPosition: diagramLabels.length > 0 &&
+            Array.from(diagramLabels).every(label => getComputedStyle(label).position === 'static'),
           localImage: !!image && image.complete && image.naturalWidth > 0,
           untouched: before.content === content && before.dirty === false
         };

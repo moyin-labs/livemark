@@ -198,6 +198,10 @@
   overflow: auto;
   cursor: text;
 }
+/* WebKit needs static HTML labels to paint them at their SVG coordinates. */
+.visual-result foreignObject p {
+  position: static;
+}
 .visual-result svg,
 .mermaid-preview svg {
   max-width: 100%;
