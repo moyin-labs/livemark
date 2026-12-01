@@ -19,6 +19,8 @@
 
 打开 DMG，将 LiveMark 拖入“应用程序”。安装包使用 ad-hoc 签名，尚未经过 Apple 公证，首次打开时可能被 macOS 拦截。
 
+从 v0.2.0 起，可在「LiveMark → 检查更新…」中下载并安装新版。v0.1.0 用户需先从本页手动安装一次。
+
 ## 主要功能
 
 - 即时编辑与源码模式，分别由 ProseMirror 和 CodeMirror 6 提供。
@@ -43,6 +45,8 @@ open app/build/LiveMark.app
 ```
 
 本地运行 `./app/build_dmg.sh`，可在 `app/dist/` 生成当前机器架构的 DMG。推送与根目录 `VERSION` 匹配的标签（如 `v0.1.0`）后，GitHub Actions 会构建两种架构并将 DMG 上传至同一个 Release。
+
+发布下一个版本时，同时更新根目录的 `VERSION`、`app/Info.plist` 中递增的整数 `CFBundleVersion` 和 `docs/更新说明.md`。标签构建会用仓库 Secret `SPARKLE_PRIVATE_KEY` 签署两个架构的更新包与清单。
 
 ## 测试
 

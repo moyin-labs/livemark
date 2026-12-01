@@ -28,6 +28,15 @@ if [[ -f ../VERSION ]]; then
   /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $RELEASE_VERSION" "$APP/Contents/Info.plist"
 fi
 
+# Each native build follows the feed for its own executable architecture.
+ARCH="$(xcrun lipo -archs "$APP/Contents/MacOS/$APP_NAME")"
+case "$ARCH" in arm64|x86_64) ;; *) echo "Unsupported architecture: $ARCH" >&2; exit 1 ;; esac
+/usr/libexec/PlistBuddy -c "Set :SUFeedURL https://github.com/moyin-labs/livemark/releases/latest/download/appcast-$ARCH.xml" "$APP/Contents/Info.plist"
+mkdir -p "$APP/Contents/Frameworks"
+ditto ".build/$CONFIG/Sparkle.framework" "$APP/Contents/Frameworks/Sparkle.framework"
+
+cp .build/artifacts/sparkle/Sparkle/LICENSE "$APP/Contents/Resources/Sparkle-LICENSE"
+
 # 图标内容变化时使用新资源名，避免macOS继续命中旧图标缓存。
 ICON_DIGEST="$(shasum -a 256 .build/AppIcon.icns)"
 ICON_NAME="AppIcon-${ICON_DIGEST:0:12}"

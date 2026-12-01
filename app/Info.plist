@@ -21,7 +21,19 @@
 	<key>CFBundleShortVersionString</key>
 	<string>0.2.0</string>
 	<key>CFBundleVersion</key>
-	<string>2</string>
+	<string>3</string>
+	<key>SUPublicEDKey</key>
+	<string>+TnYWDOhlGB+hZv3n6aBuKzhKRL2kilXSpgpp1i4WCA=</string>
+	<key>SUFeedURL</key>
+	<string>https://github.com/moyin-labs/livemark/releases/latest/download/appcast-arm64.xml</string>
+	<key>SUEnableAutomaticChecks</key>
+	<false/>
+	<key>SUAllowsAutomaticUpdates</key>
+	<false/>
+	<key>SUVerifyUpdateBeforeExtraction</key>
+	<true/>
+	<key>SURequireSignedFeed</key>
+	<true/>
 	<key>CFBundleDocumentTypes</key>
 	<array>
 		<dict>

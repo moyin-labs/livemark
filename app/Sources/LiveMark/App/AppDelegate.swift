@@ -1,6 +1,8 @@
 import AppKit
 import UniformTypeIdentifiers
+import Sparkle
 final class AppDelegate: NSObject, NSApplicationDelegate {
+    private lazy var updater = SPUStandardUpdaterController(startingUpdater: true, updaterDelegate: nil, userDriverDelegate: nil)
     private var controllers: [MainWindowController] = []
     private var openingURLs: [URL] = []
     private var checkingTermination = false
@@ -13,7 +15,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
            let icon = NSImage(contentsOf: iconURL) {
             NSApp.applicationIconImage = icon
         }
-        MainMenu.install()
+        MainMenu.install(updater: updater)
         ThemeManager.applyNativeAppearance()
         NSWindow.allowsAutomaticWindowTabbing = false
         if openingURLs.isEmpty { createDocument() }

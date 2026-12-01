@@ -4,6 +4,7 @@ LiveMark界面与业务代码为本项目实现。构建按esbuild的实际依�
 
 | 组件 | 用途 | 许可与上游 |
 |---|---|---|
+| Sparkle | macOS 应用内更新与签名验证 | [MIT 及随附组件许可](https://github.com/sparkle-project/Sparkle/blob/2.10.1/LICENSE) |
 | ProseMirror及其官方模块 | 正文文档模型、编辑事务、历史、Markdown解析/序列化、表格 | [MIT](https://github.com/ProseMirror/prosemirror-view/blob/master/LICENSE) |
 | CodeMirror 6、Lezer | 源码模式、语法高亮、搜索与编辑命令 | [MIT](https://github.com/codemirror/dev/blob/main/LICENSE) |
 | markdown-it | 预览与HTML导出 | [MIT](https://github.com/markdown-it/markdown-it/blob/master/LICENSE) |
