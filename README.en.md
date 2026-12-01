@@ -44,7 +44,7 @@ After changing the WebKernel source, use Node.js and npm to rebuild it, then reb
 ./app/build_app.sh
 ```
 
-Run `./app/build_dmg.sh` to produce a DMG for the current Mac’s architecture in `app/dist/`. When a version tag that matches the root `VERSION` file is pushed (for example, `v0.1.0`), GitHub Actions builds both architectures and uploads the DMGs to the same release.
+DMG packaging requires Python 3.10 or later. The first build installs packaging dependencies in `app/.build/`. Run `./app/build_dmg.sh` to produce a DMG for the current Mac’s architecture in `app/dist/`. When a version tag that matches the root `VERSION` file is pushed (for example, `v0.1.0`), GitHub Actions builds both architectures and uploads the DMGs to the same release.
 
 For each release, update `VERSION`, increment the integer `CFBundleVersion` in `app/Info.plist`, and edit `docs/更新说明.md`. Tagged builds use the `SPARKLE_PRIVATE_KEY` repository secret to sign the update archives and feeds for both architectures.
 

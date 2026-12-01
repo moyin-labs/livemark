@@ -44,7 +44,7 @@ open app/build/LiveMark.app
 ./app/build_app.sh
 ```
 
-本地运行 `./app/build_dmg.sh`，可在 `app/dist/` 生成当前机器架构的 DMG。推送与根目录 `VERSION` 匹配的标签（如 `v0.1.0`）后，GitHub Actions 会构建两种架构并将 DMG 上传至同一个 Release。
+打包 DMG 需要 Python 3.10 或更高版本，首次构建会在 `app/.build/` 中安装打包依赖。运行 `./app/build_dmg.sh`，可在 `app/dist/` 生成当前机器架构的 DMG。推送与根目录 `VERSION` 匹配的标签（如 `v0.1.0`）后，GitHub Actions 会构建两种架构并将 DMG 上传至同一个 Release。
 
 发布下一个版本时，同时更新根目录的 `VERSION`、`app/Info.plist` 中递增的整数 `CFBundleVersion` 和 `docs/更新说明.md`。标签构建会用仓库 Secret `SPARKLE_PRIVATE_KEY` 签署两个架构的更新包与清单。
 

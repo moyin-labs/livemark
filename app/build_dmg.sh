@@ -14,12 +14,16 @@ codesign --verify --deep --strict "$app_path"
 
 staging="$(mktemp -d "$PWD/.build/dmg.XXXXXXXX")"
 trap 'rm -r "$staging"' EXIT
-mkdir -p "$staging/payload" dist
-ditto "$app_path" "$staging/payload/LiveMark.app"
-ln -s /Applications "$staging/payload/Applications"
+mkdir -p dist
+venv=".build/dmgbuild-venv"
+if [[ ! -x "$venv/bin/python" ]]; then
+  python3 -c 'import sys; sys.exit(0 if sys.version_info >= (3, 10) else "Building the DMG requires Python 3.10 or newer.")'
+  python3 -m venv "$venv"
+fi
+"$venv/bin/python" -m pip install --disable-pip-version-check --only-binary=:all: --require-hashes -r packaging/requirements.txt
 
 dmg_name="LiveMark-$version-$arch.dmg"
-hdiutil create -srcfolder "$staging/payload" -volname "LiveMark $version" -fs HFS+ -format UDZO "$staging/$dmg_name"
+"$venv/bin/dmgbuild" -s packaging/dmg_settings.py "LiveMark $version" "$staging/$dmg_name"
 hdiutil verify "$staging/$dmg_name"
 mv -f "$staging/$dmg_name" "dist/$dmg_name"
 echo "dist/$dmg_name"
