@@ -53,6 +53,25 @@ final class Runner: NSObject, WKNavigationDelegate, WKScriptMessageHandler {
         await window.__livemark.handlers.get('file.read')({content:'', path:'', documentID:'wk-new', generation:1});
         await window.__livemark.handlers.get('editor.command')({command:'undo'});
         results.historyIsolation = (await window.__livemark.handlers.get('file.save')()).content === '';
+        const options = ['enable_text_wrap', 'enable_page_preview', 'enable_spell_check', 'enable_auto_indent'];
+        const fields = ['title', 'author', 'subject', 'summary', 'date', 'language', 'edition', 'publisher', 'series'];
+        const codes = names => names.map(name => '`' + name + '`').join('/');
+        const rules = [
+          '| # | 功能 | 选项 | 文稿属性 | 说明 | 备注 | 优先级 | 状态 |',
+          '| --- | --- | --- | --- | --- | --- | --- | --- |',
+          '| 1 | 编辑 | ' + codes(options) + ' | ' + codes(['page_width', 'page_height', 'page_margin']) + ' | 页面设置 | 使用默认值 | 中 | 可用 |',
+          '| 2 | 导出 | `export_metadata` | ' + codes(fields.map(f => 'document_' + f)) + ' | 文件信息 | 包含九项 | 低 | 可用 |'
+        ].join('\\n');
+        await window.__livemark.handlers.get('file.read')({content:rules, path:'', documentID:'wk-table', generation:1});
+        for (const [mode, selector] of [['live', '.ProseMirror'], ['preview', '#preview']]) {
+          await window.__livemark.handlers.get('editor.command')({command:mode});
+          await new Promise(resolve => setTimeout(resolve, 250));
+          const wrapper = document.querySelector(selector + ' .tableWrapper');
+          const fields = wrapper.querySelector('table').rows[1].cells[2].querySelectorAll('code');
+          results[mode + 'TableWrap'] = wrapper.scrollWidth <= wrapper.clientWidth + 1 &&
+            fields.length === options.length &&
+            fields[3].getBoundingClientRect().bottom > fields[0].getBoundingClientRect().bottom;
+        }
         return results;
         """
         webView.callAsyncJavaScript(script, arguments: ["content": text, "path": fixture.path], in: nil, in: .page) { result in

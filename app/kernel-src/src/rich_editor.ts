@@ -316,7 +316,8 @@ export class RichEditor {
         keymap(keys),
         keymap(baseKeymap),
         history(),
-        columnResizing(),
+        // Let the shared cell CSS set the reading width for unsized columns.
+        columnResizing({ defaultCellMinWidth: 25 }),
         dropCursor(),
         gapCursor(),
         new Plugin({

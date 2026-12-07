@@ -42,6 +42,8 @@ ICON_DIGEST="$(shasum -a 256 .build/AppIcon.icns)"
 ICON_NAME="AppIcon-${ICON_DIGEST:0:12}"
 cp .build/AppIcon.icns "$APP/Contents/Resources/$ICON_NAME.icns"
 /usr/libexec/PlistBuddy -c "Set :CFBundleIconFile $ICON_NAME" "$APP/Contents/Info.plist"
+/usr/libexec/PlistBuddy -c "Set :CFBundleDocumentTypes:0:CFBundleTypeIconFile $ICON_NAME.icns" "$APP/Contents/Info.plist"
+/usr/libexec/PlistBuddy -c "Set :UTImportedTypeDeclarations:0:UTTypeIconFile $ICON_NAME.icns" "$APP/Contents/Info.plist"
 printf 'APPL????' > "$APP/Contents/PkgInfo"
 
 # KernelResources显式从Contents/Resources读取资源包，避免Bundle.module回落到构建路径。

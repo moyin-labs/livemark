@@ -242,7 +242,7 @@
   position: relative;
   min-width: 6em;
   white-space: normal;
-  overflow-wrap: break-word;
+  overflow-wrap: anywhere;
 }
 .document th {
   font-weight: 600;
