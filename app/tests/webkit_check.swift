@@ -72,6 +72,33 @@ final class Runner: NSObject, WKNavigationDelegate, WKScriptMessageHandler {
             fields.length === options.length &&
             fields[3].getBoundingClientRect().bottom > fields[0].getBoundingClientRect().bottom;
         }
+        const hasStripes = table => {
+          const [header, ...rows] = table.rows;
+          const color = el => table.ownerDocument.defaultView.getComputedStyle(el).backgroundColor;
+          return color(header.cells[0]) === 'rgb(218, 218, 218)' && rows.length >= 2 &&
+            rows.every((row, i) => color(row) === (i % 2 ? 'rgb(232, 231, 231)' : 'rgba(0, 0, 0, 0)'));
+        };
+        results.previewStripes = hasStripes(document.querySelector('#preview table'));
+        const exported = await window.__livemark.handlers.get('export.requestHtml')({standalone:true});
+        const frame = document.createElement('iframe');
+        const loaded = new Promise(resolve => frame.onload = resolve);
+        frame.srcdoc = exported.html;
+        document.body.appendChild(frame);
+        await loaded;
+        results.exportStripes = hasStripes(frame.contentDocument.querySelector('article table'));
+        frame.remove();
+
+        const command = name => window.__livemark.handlers.get('editor.command')({command:name});
+        await command('live');
+        const table = pm.querySelector('table');
+        results.liveStripes = hasStripes(table);
+        pm.focus();
+        getSelection().collapse(table.rows[1].cells[0].querySelector('p'), 0);
+        await new Promise(resolve => setTimeout(resolve, 80));
+        await command('table.rowAfter');
+        results.insertRowStripes = table.rows.length === 4 && hasStripes(table);
+        await command('table.deleteRow');
+        results.deleteRowStripes = table.rows.length === 3 && hasStripes(table);
         return results;
         """
         webView.callAsyncJavaScript(script, arguments: ["content": text, "path": fixture.path], in: nil, in: .page) { result in

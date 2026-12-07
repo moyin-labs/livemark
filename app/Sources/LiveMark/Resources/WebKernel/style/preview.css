@@ -246,10 +246,11 @@
 }
 .document th {
   font-weight: 600;
-  background: var(--code-bg);
+  background: var(--table-header-bg, var(--code-bg));
 }
-.document tr:nth-child(even) {
-  background: color-mix(in srgb, var(--code-bg) 45%, transparent);
+/* The editor keeps its header in tbody. Count only rows with data cells. */
+.document tbody > tr:nth-child(even of :has(> td)) {
+  background: var(--table-stripe-bg, color-mix(in srgb, var(--code-bg) 45%, transparent));
 }
 .document td p,
 .document th p {
@@ -424,8 +425,9 @@ html[data-theme="newsprint"] .document td {
   border: 0;
   text-align: left;
 }
-html[data-theme="newsprint"] .document tr:nth-child(even) {
-  background: transparent;
+html[data-theme="newsprint"] .document table {
+  --table-header-bg: #dadada;
+  --table-stripe-bg: #e8e7e7;
 }
 html[data-theme="newsprint"]
   .document
