@@ -123,6 +123,7 @@ final class EditorViewController: NSViewController {
     func readResource(_ source: String) throws -> String { try webView.resourceHandler.dataURL(source) }
     func setResourceRoot(_ url: URL?) { webView.resourceHandler.root = url }
     func chooseFolder() -> Bool { fileCoordinator.chooseFolder() }
+    func openFolder(at url: URL) { fileCoordinator.openFolder(at: url) }
     func listFiles(path: String?) throws -> JSONValue { try fileCoordinator.listFiles(path: path) }
     func showFileContextMenu(path: String) { fileCoordinator.showContextMenu(path: path) }
     func isBusyWithFile(at url: URL) -> Bool { fileCoordinator.isBusyWithFile(at: url) }

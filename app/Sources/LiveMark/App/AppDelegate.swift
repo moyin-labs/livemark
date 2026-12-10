@@ -6,6 +6,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var controllers: [MainWindowController] = []
     private var openingURLs: [URL] = []
     private var checkingTermination = false
+    private var closingOtherDocuments = false
     private var launched = false
     func applicationDidFinishLaunching(_ notification: Notification) {
         launched = true
@@ -33,6 +34,26 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         return controller
     }
     func forget(_ controller: MainWindowController) { controllers.removeAll { $0 === controller } }
+    func canCloseOtherDocuments(keeping current: MainWindowController) -> Bool {
+        !closingOtherDocuments && !checkingTermination && controllers.count > 1 && controllers.contains(current)
+    }
+    func closeOtherDocuments(keeping current: MainWindowController) {
+        guard canCloseOtherDocuments(keeping: current) else { return }
+        closingOtherDocuments = true
+        var pending = controllers.filter { $0 !== current }.makeIterator()
+        func closeNext() {
+            while controllers.contains(current), let other = pending.next() {
+                guard controllers.contains(other) else { continue }
+                other.requestClose { closed in
+                    if closed { closeNext() }
+                    else { self.closingOtherDocuments = false }
+                }
+                return
+            }
+            closingOtherDocuments = false
+        }
+        closeNext()
+    }
     func isBusyWithFile(at url: URL) -> Bool {
         controllers.contains { $0.editorViewController.isBusyWithFile(at: url) }
     }
@@ -69,6 +90,30 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     @objc func openRecent(_ sender: NSMenuItem) {
         if let path = sender.representedObject as? String { openDocument(URL(fileURLWithPath: path)) }
     }
+    private var recentFolderPaths: [String] {
+        get { UserDefaults.standard.stringArray(forKey: "livemark.recentFolders") ?? [] }
+        set { UserDefaults.standard.set(newValue, forKey: "livemark.recentFolders") }
+    }
+    func noteRecentFolder(_ url: URL) {
+        let path = url.standardizedFileURL.path
+        recentFolderPaths = [path] + recentFolderPaths.filter { $0 != path }.prefix(4)
+    }
+    @objc private func openRecentFolder(_ sender: NSMenuItem) {
+        guard let path = sender.representedObject as? String else { return }
+        let url = URL(fileURLWithPath: path, isDirectory: true)
+        do {
+            guard try url.resourceValues(forKeys: [.isDirectoryKey]).isDirectory == true else {
+                throw CocoaError(.fileReadUnknown, userInfo: [NSLocalizedDescriptionKey: "该路径已不是文件夹。", NSFilePathErrorKey: path])
+            }
+        } catch {
+            NSApp.activate(ignoringOtherApps: true)
+            NSAlert(error: error).runModal()
+            return
+        }
+        let controller = NSApp.mainWindow?.windowController as? MainWindowController ?? controllers.last ?? createDocument()
+        controller.showAndActivate()
+        controller.editorViewController.openFolder(at: url)
+    }
     func applicationDockMenu(_ sender: NSApplication) -> NSMenu? {
         // 最近文档与窗口列表由AppKit生成，避免重复拼接系统菜单。
         let menu = NSMenu()
@@ -77,6 +122,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             item.target = self
             menu.addItem(item)
         }
+        let folders = NSMenu(title: "最近文件夹")
+        let urls = recentFolderPaths.map { URL(fileURLWithPath: $0, isDirectory: true) }
+        for url in urls {
+            let name = url.lastPathComponent
+            let title = urls.filter { $0.lastPathComponent == name }.count > 1 ? (url.path as NSString).abbreviatingWithTildeInPath : name
+            let item = folders.addItem(withTitle: title, action: #selector(openRecentFolder(_:)), keyEquivalent: "")
+            item.target = self
+            item.representedObject = url.path
+        }
+        if urls.isEmpty { folders.addItem(withTitle: "暂无最近文件夹", action: nil, keyEquivalent: "") }
+        menu.addItem(withTitle: folders.title, action: nil, keyEquivalent: "").submenu = folders
         return menu
     }
     func applyTheme(_ name: String) {
@@ -102,7 +158,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         guard !controllers.isEmpty else { return .terminateNow }
-        if checkingTermination { return .terminateCancel }
+        if checkingTermination || closingOtherDocuments { return .terminateCancel }
         checkingTermination = true
         let pending = controllers
         func confirm(_ index: Int) {

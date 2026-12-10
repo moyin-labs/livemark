@@ -81,7 +81,10 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
     func windowDidExitFullScreen(_ notification: Notification) { changingFullScreen = false }
     func windowWillClose(_ notification: Notification) { renamePopover?.performClose(nil); editorViewController.shutdown(); (NSApp.delegate as? AppDelegate)?.forget(self) }
     func openDocument(at url: URL) { editorViewController.openDocument(at: url) }
-    @objc func openFolder(_ sender: Any?) { if editorViewController.chooseFolder() { editorViewController.command("files") } }
+    @objc func closeOtherDocuments(_ sender: Any?) {
+        (NSApp.delegate as? AppDelegate)?.closeOtherDocuments(keeping: self)
+    }
+    @objc func openFolder(_ sender: Any?) { _ = editorViewController.chooseFolder() }
     @objc func saveDocument(_ sender: Any?) { editorViewController.saveDocument() }
     @objc func saveDocumentAs(_ sender: Any?) { editorViewController.saveDocumentAs() }
     @objc func showDocumentRename(_ sender: Any?) {
@@ -114,18 +117,25 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
     @objc func selectFont(_ sender: NSMenuItem) { guard let name = sender.representedObject as? String else { return }; (NSApp.delegate as? AppDelegate)?.applyFont(name) }
     @objc func printDocument(_ sender: Any?) { editorViewController.printDocument() }
     func validateMenuItem(_ menuItem: NSMenuItem) -> Bool {
+        if menuItem.action == #selector(closeOtherDocuments(_:)) {
+            return (NSApp.delegate as? AppDelegate)?.canCloseOtherDocuments(keeping: self) == true
+        }
         if menuItem.action == #selector(selectTheme(_:)) { menuItem.state = menuItem.representedObject as? String == ThemeManager.current ? .on : .off }
         if menuItem.action == #selector(selectFont(_:)) { menuItem.state = menuItem.representedObject as? String == FontManager.current ? .on : .off }
         return true
     }
     func windowShouldClose(_ sender: NSWindow) -> Bool {
-        if closing { return true }
-        editorViewController.confirmClose { [weak self, weak sender] allow in
-            guard let self, allow else { return }
-            self.closing = true
-            sender?.close()
-        }
+        requestClose()
         return false
+    }
+    func requestClose(completion: @escaping (Bool) -> Void = { _ in }) {
+        guard !closing, let window else { completion(false); return }
+        closing = true
+        editorViewController.confirmClose { allowed in
+            if allowed { window.close() }
+            self.closing = false
+            completion(allowed)
+        }
     }
 }
 let markdownUTType = UTType(filenameExtension: "md") ?? .plainText

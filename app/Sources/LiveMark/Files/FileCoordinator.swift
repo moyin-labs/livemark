@@ -430,9 +430,14 @@ final class FileCoordinator: NSObject {
         panel.canChooseDirectories = true; panel.canChooseFiles = false; panel.allowsMultipleSelection = false
         panel.prompt = "打开文件夹"
         guard panel.runModal() == .OK, let url = panel.url else { return false }
-        folderURL = url
-        bridge?.emit("file.listChanged")
+        openFolder(at: url)
         return true
+    }
+    func openFolder(at url: URL) {
+        folderURL = url
+        (NSApp.delegate as? AppDelegate)?.noteRecentFolder(url)
+        bridge?.emit("file.listChanged")
+        viewController.command("files")
     }
     func listFiles(path: String?) throws -> JSONValue {
         let root = folderURL ?? fileURL?.deletingLastPathComponent()

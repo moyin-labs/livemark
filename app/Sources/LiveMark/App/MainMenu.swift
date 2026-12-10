@@ -43,7 +43,9 @@ enum MainMenu {
         add("LiveMark", [item("关于LiveMark", #selector(NSApplication.orderFrontStandardAboutPanel(_:))), item("检查更新…", #selector(SPUStandardUpdaterController.checkForUpdates(_:)), target: updater), .separator(), item("隐藏LiveMark", #selector(NSApplication.hide(_:)), "h"), item("隐藏其他", #selector(NSApplication.hideOtherApplications(_:)), "h", modifiers: [.command, .option]), .separator(), item("退出LiveMark", #selector(NSApplication.terminate(_:)), "q")])
         add("文件", [
             item("新建", #selector(AppDelegate.newDocument(_:)), "n", target: NSApp.delegate), item("打开…", #selector(AppDelegate.openDocumentPanel(_:)), "o", target: NSApp.delegate), item("打开文件夹…", #selector(MainWindowController.openFolder(_:)), "o", modifiers: [.command, .shift]),
-            .separator(), item("关闭", #selector(NSWindow.performClose(_:)), "w"), item("保存", #selector(MainWindowController.saveDocument(_:)), "s"), item("另存为…", #selector(MainWindowController.saveDocumentAs(_:)), "s", modifiers: [.command, .shift]), item("重命名…", #selector(MainWindowController.showDocumentRename(_:))), .separator(), item("导出HTML…", #selector(MainWindowController.exportHTML(_:)), "e", modifiers: [.command, .shift]), item("打印…", #selector(MainWindowController.printDocument(_:)), "p"),
+            .separator(), item("关闭", #selector(NSWindow.performClose(_:)), "w"),
+            item("关闭其他", #selector(MainWindowController.closeOtherDocuments(_:))),
+            item("保存", #selector(MainWindowController.saveDocument(_:)), "s"), item("另存为…", #selector(MainWindowController.saveDocumentAs(_:)), "s", modifiers: [.command, .shift]), item("重命名…", #selector(MainWindowController.showDocumentRename(_:))), .separator(), item("导出HTML…", #selector(MainWindowController.exportHTML(_:)), "e", modifiers: [.command, .shift]), item("打印…", #selector(MainWindowController.printDocument(_:)), "p"),
         ])
         if let fileMenu = main.items[1].submenu {
             let root = NSMenuItem(title: "打开最近使用", action: nil, keyEquivalent: "")
