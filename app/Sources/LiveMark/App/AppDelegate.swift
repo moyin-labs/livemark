@@ -122,7 +122,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             let name = url.lastPathComponent
             let title = urls.filter { $0.lastPathComponent == name }.count > 1 ? (url.path as NSString).abbreviatingWithTildeInPath : name
             // Dock 可能省略自定义菜单项的 image，文件夹符号随标题一起显示。
-            let item = menu.addItem(withTitle: "📁  \(title)", action: #selector(openRecentFolder(_:)), keyEquivalent: "")
+            let item = menu.addItem(withTitle: "🗂️  \(title)", action: #selector(openRecentFolder(_:)), keyEquivalent: "")
             item.target = self
             item.representedObject = url.path
         }
