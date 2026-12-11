@@ -117,22 +117,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDockMenu(_ sender: NSApplication) -> NSMenu? {
         // 最近文档与窗口列表由AppKit生成，避免重复拼接系统菜单。
         let menu = NSMenu()
-        for (title, action) in [("新建", #selector(newDocument(_:))), ("打开…", #selector(openDocumentPanel(_:)))] {
-            let item = NSMenuItem(title: title, action: action, keyEquivalent: "")
-            item.target = self
-            menu.addItem(item)
-        }
-        let folders = NSMenu(title: "最近文件夹")
         let urls = recentFolderPaths.map { URL(fileURLWithPath: $0, isDirectory: true) }
         for url in urls {
             let name = url.lastPathComponent
             let title = urls.filter { $0.lastPathComponent == name }.count > 1 ? (url.path as NSString).abbreviatingWithTildeInPath : name
-            let item = folders.addItem(withTitle: title, action: #selector(openRecentFolder(_:)), keyEquivalent: "")
+            let item = menu.addItem(withTitle: title, action: #selector(openRecentFolder(_:)), keyEquivalent: "")
+            item.image = NSImage(systemSymbolName: "folder", accessibilityDescription: "最近文件夹")
             item.target = self
             item.representedObject = url.path
         }
-        if urls.isEmpty { folders.addItem(withTitle: "暂无最近文件夹", action: nil, keyEquivalent: "") }
-        menu.addItem(withTitle: folders.title, action: nil, keyEquivalent: "").submenu = folders
+        if !urls.isEmpty { menu.addItem(.separator()) }
+        for (title, action) in [("新建", #selector(newDocument(_:))), ("打开…", #selector(openDocumentPanel(_:)))] {
+            let item = menu.addItem(withTitle: title, action: action, keyEquivalent: "")
+            item.target = self
+        }
         return menu
     }
     func applyTheme(_ name: String) {
