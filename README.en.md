@@ -25,6 +25,7 @@ Starting with v0.2.0, choose **LiveMark → Check for Updates…** to download a
 
 - Live editing powered by ProseMirror and source mode powered by CodeMirror 6.
 - Independent document windows, an outline, a file sidebar, and native menus.
+- On relaunch, LiveMark reopens saved documents that were open when you quit. Windows closed with ⌘W stay closed.
 - Editable tables and task lists, with KaTeX math and Mermaid diagrams.
 - Find and replace, HTML export, and detection of external file changes. If you have unsaved edits, you can keep them or reload the file from disk.
 

@@ -80,7 +80,9 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
     func windowWillExitFullScreen(_ notification: Notification) { changingFullScreen = true }
     func windowDidExitFullScreen(_ notification: Notification) { changingFullScreen = false }
     func windowWillClose(_ notification: Notification) { renamePopover?.performClose(nil); editorViewController.shutdown(); (NSApp.delegate as? AppDelegate)?.forget(self) }
-    func openDocument(at url: URL) { editorViewController.openDocument(at: url) }
+    func openDocument(at url: URL, restoring: Bool = false) {
+        editorViewController.openDocument(at: url, restoring: restoring)
+    }
     @objc func closeOtherDocuments(_ sender: Any?) {
         (NSApp.delegate as? AppDelegate)?.closeOtherDocuments(keeping: self)
     }

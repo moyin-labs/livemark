@@ -78,9 +78,13 @@ final class EditorViewController: NSViewController {
         fileCoordinator.newDocument()
     }
 
-    func openDocument(at url: URL) {
-        fileCoordinator.openDocument(at: url)
+    var sessionURL: URL? { fileCoordinator.sessionURL }
+
+    func openDocument(at url: URL, restoring: Bool = false) {
+        fileCoordinator.openDocument(at: url, restoring: restoring)
     }
+
+    func hasDocument(at url: URL) -> Bool { fileCoordinator.hasDocument(at: url) }
 
     func saveDocument() {
         fileCoordinator.save()

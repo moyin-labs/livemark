@@ -80,10 +80,19 @@ final class FileCoordinator: NSObject {
     func newDocument() {
         withDocumentProtection { [weak self] in self?.replaceDocument("", at: nil) }
     }
-    func openDocument(at url: URL) {
-        withDocumentProtection { [weak self] in self?.readDocument(at: url) }
+    var sessionURL: URL? { fileURL ?? pendingReadURL }
+
+    func openDocument(at url: URL, restoring: Bool = false) {
+        withDocumentProtection(opening: url) { [weak self] in
+            self?.readDocument(at: url, restoring: restoring)
+        }
     }
-    private func readDocument(at url: URL) {
+    func hasDocument(at canonicalURL: URL) -> Bool {
+        fileURL?.standardizedFileURL.resolvingSymlinksInPath() == canonicalURL ||
+            pendingReadURL?.standardizedFileURL.resolvingSymlinksInPath() == canonicalURL
+    }
+
+    private func readDocument(at url: URL, restoring: Bool = false) {
         bridge?.callHandler("editor.setBusy", data: .object(["busy": .bool(true)]))
         readRequest += 1
         let request = readRequest
@@ -95,13 +104,13 @@ final class FileCoordinator: NSObject {
                 self.pendingReadURL = nil
                 defer { self.bridge?.callHandler("editor.setBusy", data: .object(["busy": .bool(false)])) }
                 switch result {
-                case .success(let content): self.replaceDocument(content, at: url)
+                case .success(let content): self.replaceDocument(content, at: url, restoring: restoring)
                 case .failure(let error): self.showError(error)
                 }
             }
         }
     }
-    private func replaceDocument(_ content: String, at url: URL?) {
+    private func replaceDocument(_ content: String, at url: URL?, restoring: Bool = false) {
         retryWork?.cancel()
         externalRequest += 1
         checkingExternal = false
@@ -111,7 +120,7 @@ final class FileCoordinator: NSObject {
         externalConflict = nil
         documentID = UUID().uuidString
         fileURL = url
-        if let url { MainMenu.noteRecent(url) }
+        if let url, !restoring { MainMenu.noteRecent(url) }
         currentRevision = 0
         generation += 1
         pendingContent = content
@@ -214,11 +223,13 @@ final class FileCoordinator: NSObject {
         retryWork = work
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.5, execute: work)
     }
-    private func withDocumentProtection(_ operation: @escaping () -> Void) {
-        guard !transitioning else { return }
+    private func withDocumentProtection(opening url: URL? = nil, _ operation: @escaping () -> Void) {
+        guard !transitioning, pendingReadURL == nil else { return }
         transitioning = true
+        pendingReadURL = url
         confirmClose { [weak self] allowed in
             self?.transitioning = false
+            self?.pendingReadURL = nil
             if allowed { operation() }
         }
     }

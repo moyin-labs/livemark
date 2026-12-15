@@ -19,10 +19,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         MainMenu.install(updater: updater)
         ThemeManager.applyNativeAppearance()
         NSWindow.allowsAutomaticWindowTabbing = false
-        if openingURLs.isEmpty { createDocument() }
-        else { for url in openingURLs { createDocument(url: url) }; openingURLs.removeAll() }
+        for url in DocumentSession.restore(excluding: openingURLs) {
+            createDocument(url: url, restoring: true)
+        }
+        for url in openingURLs { openDocument(url) }
+        openingURLs.removeAll()
+        if controllers.isEmpty { createDocument() }
     }
-    @discardableResult func createDocument(url: URL? = nil) -> MainWindowController {
+    @discardableResult func createDocument(url: URL? = nil, restoring: Bool = false) -> MainWindowController {
         let previous = NSApp.mainWindow ?? controllers.last?.window
         let controller = MainWindowController()
         controllers.append(controller)
@@ -30,7 +34,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             window.cascadeTopLeft(from: NSPoint(x: previous.frame.minX, y: previous.frame.maxY))
         }
         controller.showAndActivate()
-        if let url { controller.openDocument(at: url) }
+        if let url { controller.openDocument(at: url, restoring: restoring) }
         return controller
     }
     func forget(_ controller: MainWindowController) { controllers.removeAll { $0 === controller } }
@@ -63,9 +67,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
     func openDocument(_ url: URL) {
         let canonical = url.standardizedFileURL.resolvingSymlinksInPath()
-        if let existing = controllers.first(where: { $0.window?.representedURL?.standardizedFileURL.resolvingSymlinksInPath() == canonical }) {
+        if let existing = controllers.first(where: { $0.editorViewController.hasDocument(at: canonical) }) {
             existing.showAndActivate()
-            MainMenu.noteRecent(canonical)
+            if existing.window?.representedURL?.standardizedFileURL.resolvingSymlinksInPath() == canonical {
+                MainMenu.noteRecent(canonical)
+            }
             return
         }
         createDocument(url: canonical)
@@ -155,12 +161,25 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         return true
     }
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
-        guard !controllers.isEmpty else { return .terminateNow }
+        guard !controllers.isEmpty else {
+            DocumentSession.save([], active: nil)
+            return .terminateNow
+        }
         if checkingTermination || closingOtherDocuments { return .terminateCancel }
         checkingTermination = true
         let pending = controllers
+        // 后台安装更新时 mainWindow 可能为空，仍按窗口前后顺序选择文档。
+        let active = (sender.mainWindow?.windowController as? MainWindowController)
+            ?? sender.orderedWindows.compactMap { $0.windowController as? MainWindowController }.first
         func confirm(_ index: Int) {
-            guard index < pending.count else { checkingTermination = false; sender.reply(toApplicationShouldTerminate: true); return }
+            guard index < pending.count else {
+                // 等所有保存对话框完成后再读取路径，包括退出时才首次保存的文档。
+                DocumentSession.save(controllers.compactMap { $0.editorViewController.sessionURL },
+                                     active: active?.editorViewController.sessionURL)
+                checkingTermination = false
+                sender.reply(toApplicationShouldTerminate: true)
+                return
+            }
             pending[index].editorViewController.confirmClose { allow in
                 if allow { confirm(index + 1) }
                 else { self.checkingTermination = false; sender.reply(toApplicationShouldTerminate: false) }
