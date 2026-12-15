@@ -99,6 +99,22 @@ final class Runner: NSObject, WKNavigationDelegate, WKScriptMessageHandler {
         results.insertRowStripes = table.rows.length === 4 && hasStripes(table);
         await command('table.deleteRow');
         results.deleteRowStripes = table.rows.length === 3 && hasStripes(table);
+        const tools = document.getElementById('table-tools');
+        const find = document.getElementById('find-bar');
+        const pane = document.getElementById('writing-pane');
+        const toolsBelowFind = () => {
+          const bar = find.getBoundingClientRect(), toolbar = tools.getBoundingClientRect();
+          return bar.height > 0 && toolbar.height > 0 && toolbar.top >= bar.bottom &&
+            toolbar.bottom <= pane.getBoundingClientRect().bottom;
+        };
+        const initialTop = tools.getBoundingClientRect().top;
+        await command('find');
+        results.tableToolsBelowFind = toolsBelowFind();
+        document.getElementById('find-replace-toggle').click();
+        results.tableToolsBelowReplace = toolsBelowFind();
+        document.getElementById('find-close').click();
+        results.tableToolsRestored = find.hidden && !tools.hidden &&
+          tools.getBoundingClientRect().top === initialTop;
         return results;
         """
         webView.callAsyncJavaScript(script, arguments: ["content": text, "path": fixture.path], in: nil, in: .page) { result in

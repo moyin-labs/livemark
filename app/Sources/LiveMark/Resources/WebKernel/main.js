@@ -5397,8 +5397,9 @@ button:hover {
 #workspace {
   grid-column: 3;
   grid-row: 1;
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr);
   min-width: 0;
   min-height: 0;
   position: relative;
@@ -5406,7 +5407,7 @@ button:hover {
 #writing-pane,
 #source-pane,
 #preview-pane {
-  flex: 1;
+  grid-area: 3 / 1;
   min-height: 0;
   overflow: auto;
   scroll-behavior: auto;
@@ -5467,13 +5468,14 @@ button:hover {
   padding: 2px 5px;
 }
 #find-bar {
+  grid-row: 2;
   padding: 8px 16px;
   background: var(--sidebar-bg);
   border-bottom: 1px solid var(--divider);
   font-size: 12px;
 }
 #external-change-bar {
-  flex-shrink: 0;
+  grid-row: 1;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -5492,6 +5494,7 @@ button:hover {
 }
 .find-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 7px;
   max-width: 740px;
@@ -5524,15 +5527,16 @@ button:hover {
   font-variant-numeric: tabular-nums;
 }
 #table-tools {
+  /* \u4E0E\u6B63\u6587\u5171\u7528\u4E00\u884C\uFF0C\u59CB\u7EC8\u6D6E\u5728\u67E5\u627E\u680F\u548C\u5916\u90E8\u66F4\u65B0\u63D0\u793A\u4E0B\u65B9\u3002 */
+  grid-area: 3 / 1;
+  place-self: start center;
+  margin: 6px;
+  min-width: 0;
   display: flex;
   justify-content: center;
   align-items: center;
   flex-wrap: wrap;
   gap: 1px;
-  position: absolute;
-  top: 6px;
-  left: 50%;
-  transform: translateX(-50%);
   z-index: 4;
   white-space: nowrap;
   background: var(--bg);
